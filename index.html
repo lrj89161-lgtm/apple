@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>苹果星球 · 25题18型波普人格测试</title>
+<style>
+  :root {
+    --apple-red: #FF2E4D;
+    --lemon-yellow: #FFE600;
+    --comic-blue: #00A8FF;
+    --candy-pink: #FF70B8;
+    --mint-green: #2EE59D;
+    --ink-black: #1A1A1A;
+    --paper-white: #FFFDF7;
+    --border-w: 3px;
+    --shadow-offset: 5px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: #222;
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Arial Black", sans-serif;
+    color: var(--ink-black);
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* 移动端 H5 容器 */
+  #app {
+    width: 100%;
+    max-width: 440px;
+    min-height: 100vh;
+    background-color: var(--paper-white);
+    position: relative;
+    overflow: hidden;
+    border-left: 3px solid var(--ink-black);
+    border-right: 3px solid var(--ink-black);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 波普半色调网点背景 */
+  .halftone-bg {
+    background-image: radial-gradient(var(--ink-black) 1.3px, transparent 1.3px);
+    background-size: 14px 14px;
+  }
+  .halftone-yellow {
+    background-color: var(--lemon-yellow);
+    background-image: radial-gradient(rgba(255, 46, 77, 0.28) 2px, transparent 2px);
+    background-size: 14px 14px;
+  }
+  .halftone-blue {
+    background-color: var(--comic-blue);
+    background-image: radial-gradient(rgba(255, 255, 255, 0.35) 2px, transparent 2px);
+    background-size: 14px 14px;
+  }
+  .halftone-pink {
+    background-color: var(--candy-pink);
+    background-image: radial-gradient(rgba(255, 230, 0, 0.4) 2px, transparent 2px);
+    background-size: 14px 14px;
+  }
+
+  /* 漫画速度线背景 */
+  .speed-lines {
+    position: absolute;
+    inset: -30%;
+    background: repeating-conic-gradient(
+      from 0deg,
+      rgba(255, 255, 255, 0.35) 0deg 4deg,
+      transparent 4deg 12deg
+    );
+    animation: spinSlow 28s linear infinite;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  @keyframes spinSlow {
+    100% { transform: rotate(360deg); }
+  }
+
+  /* 通用漫画硬边框卡片与按钮 */
+  .comic-box {
+    border: var(--border-w) solid var(--ink-black);
+    box-shadow: var(--shadow-offset) var(--shadow-offset) 0 var(--ink-black);
+    border-radius: 14px;
+    background: #fff;
+    position: relative;
+  }
+
+  .comic-btn {
+    border: var(--border-w) solid var(--ink-black);
+    box-shadow: 5px 5px 0 var(--ink-black);
+    border-radius: 14px;
+    font-weight: 900;
+    cursor: pointer;
+    transition: transform 0.1s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.1s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    letter-spacing: 1px;
+  }
+
+  .comic-btn:active {
+    transform: translate(4px, 4px) scale(0.97);
+    box-shadow: 1px 1px 0 var(--ink-black);
+  }
+
+  /* 漫画拟声词爆炸气泡 */
+  .comic-bubble {
+    display: inline-block;
+    padding: 6px 14px;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 16px;
+    color: var(--ink-black);
+    background: var(--lemon-yellow);
+    border: 3px solid var(--ink-black);
+    box-shadow: 3px 3px 0 var(--ink-black);
+    transform: rotate(-6deg);
+    letter-spacing: 1px;
+  }
+
+  /* 页面切换控制 */
+  .page {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    padding: 20px 18px 28px;
+    position: relative;
+    z-index: 1;
+    animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .page.active {
+    display: flex;
+  }
+
+  @keyframes popIn {
+    0% { opacity: 0; transform: scale(0.94) translateY(10px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  /* ================= 1. 首页：波普漫画封面 ================= */
+  .cover-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 2;
+  }
+  .issue-tag {
+    background: var(--ink-black);
+    color: var(--lemon-yellow);
+    font-size: 12px;
+    font-weight: 900;
+    padding: 4px 10px;
+    border-radius: 6px;
+    letter-spacing: 1px;
+  }
+
+  .hero-title-wrap {
+    margin-top: 16px;
+    text-align: center;
+    z-index: 2;
+    position: relative;
+  }
+
+  .hero-sub {
+    display: inline-block;
+    background: var(--comic-blue);
+    color: #fff;
+    border: 3px solid var(--ink-black);
+    box-shadow: 3px 3px 0 var(--ink-black);
+    padding: 4px 14px;
+    font-size: 13px;
+    font-weight: 900;
+    border-radius: 20px;
+    transform: rotate(-2deg);
+    margin-bottom: 10px;
+  }
+
+  .hero-title {
+    font-size: 42px;
+    line-height: 1.08;
+    font-weight: 900;
+    margin: 0;
+    color: var(--apple-red);
+    -webkit-text-stroke: 2.5px var(--ink-black);
+    text-shadow: 4px 4px 0 var(--ink-black);
+    letter-spacing: 2px;
+  }
+
+  .hero-title span {
+    display: block;
+    color: #fff;
+    font-size: 34px;
+    margin-top: 4px;
+  }
+
+  /* 双苹果 IP 舞台 */
+  .ip-stage {
+    position: relative;
+    height: 250px;
+    margin: 14px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+  }
+
+  .ip-card-frame {
+    width: 100%;
+    height: 235px;
+    background: #fff;
+    border: 3.5px solid var(--ink-black);
+    box-shadow: 7px 7px 0 var(--ink-black);
+    border-radius: 20px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 10px;
+  }
+
+  .ip-float-left {
+    animation: bounceApple 2.2s ease-in-out infinite;
+    transform-origin: bottom center;
+  }
+  .ip-float-right {
+    animation: bounceApple 2.2s ease-in-out 0.6s infinite;
+    transform-origin: bottom center;
+  }
+
+  @keyframes bounceApple {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-12px) rotate(4deg); }
+  }
+
+  .bubble-wow {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    background: var(--lemon-yellow);
+    transform: rotate(-12deg);
+    font-size: 14px;
+  }
+  .bubble-hey {
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    background: var(--candy-pink);
+    color: #fff;
+    transform: rotate(9deg);
+    font-size: 14px;
+  }
+
+  .cover-features {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 20px;
+    z-index: 2;
+  }
+  .feat-pill {
+    background: #fff;
+    border: 2.5px solid var(--ink-black);
+    box-shadow: 3px 3px 0 var(--ink-black);
+    border-radius: 10px;
+    padding: 8px 4px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 900;
+  }
+  .feat-pill b {
+    display: block;
+    font-size: 16px;
+    color: var(--apple-red);
+  }
+
+  .start-btn {
+    width: 100%;
+    padding: 18px;
+    font-size: 21px;
+    background: var(--apple-red);
+    color: #fff;
+    z-index: 2;
+    margin-top: auto;
+  }
+
+  /* ================= 2. 答题页：彩色漫画选项 ================= */
+  .quiz-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .q-counter {
+    background: var(--ink-black);
+    color: var(--lemon-yellow);
+    font-weight: 900;
+    padding: 6px 12px;
+    border-radius: 10px;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 18px;
+    background: #fff;
+    border: 3px solid var(--ink-black);
+    border-radius: 99px;
+    overflow: hidden;
+    box-shadow: 3px 3px 0 var(--ink-black);
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 4%;
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--apple-red),
+      var(--apple-red) 10px,
+      var(--lemon-yellow) 10px,
+      var(--lemon-yellow) 20px
+    );
+    border-right: 3px solid var(--ink-black);
+    transition: width 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .question-panel {
+    background: #fff;
+    border: 3.5px solid var(--ink-black);
+    box-shadow: 6px 6px 0 var(--ink-black);
+    border-radius: 18px;
+    padding: 20px 18px 22px;
+    margin-bottom: 18px;
+    position: relative;
+  }
+
+  .dim-badge {
+    display: inline-block;
+    background: var(--comic-blue);
+    color: #fff;
+    border: 2.5px solid var(--ink-black);
+    font-size: 12px;
+    font-weight: 900;
+    padding: 3px 10px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+  }
+
+  .question-text {
+    font-size: 19px;
+    font-weight: 900;
+    line-height: 1.45;
+    margin: 0;
+  }
+
+  .mini-ip-corner {
+    position: absolute;
+    right: 12px;
+    top: -18px;
+    width: 46px;
+    height: 46px;
+  }
+
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+  }
+
+  .option-card {
+    width: 100%;
+    text-align: left;
+    padding: 15px 16px;
+    border: 3px solid var(--ink-black);
+    box-shadow: 5px 5px 0 var(--ink-black);
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.4;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s;
+    position: relative;
+  }
+
+  .option-card:nth-child(1) { background: #FFF59D; }
+  .option-card:nth-child(2) { background: #B3E5FC; }
+  .option-card:nth-child(3) { background: #F8BBD0; }
+  .option-card:nth-child(4) { background: #C8E6C9; }
+
+  .option-card.pop-click {
+    transform: scale(1.03) rotate(-1deg);
+    background: var(--lemon-yellow) !important;
+    box-shadow: 2px 2px 0 var(--ink-black);
+  }
+
+  .opt-letter {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: var(--ink-black);
+    color: #fff;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 14px;
+  }
+
+  .quiz-nav-footer {
+    margin-top: auto;
+    padding-top: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .prev-btn {
+    background: #fff;
+    padding: 10px 16px;
+    font-size: 13px;
+  }
+
+  /* 点击漫画爆炸特效浮层 */
+  .boom-fx {
+    position: fixed;
+    pointer-events: none;
+    z-index: 999;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 22px;
+    color: var(--apple-red);
+    background: var(--lemon-yellow);
+    border: 3px solid var(--ink-black);
+    box-shadow: 3px 3px 0 var(--ink-black);
+    padding: 4px 12px;
+    border-radius: 10px;
+    animation: boomBurst 0.45s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+  }
+
+  @keyframes boomBurst {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3) rotate(-20deg); }
+    50% { opacity: 1; transform: translate(-50%, -70%) scale(1.2) rotate(8deg); }
+    100% { opacity: 0; transform: translate(-50%, -100%) scale(0.9) rotate(-5deg); }
+  }
+
+  /* ================= 3. 计算页：苹果能量充能 ================= */
+  .charge-center {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 18px;
+  }
+
+  .battery-shell {
+    width: 150px;
+    height: 220px;
+    border: 5px solid var(--ink-black);
+    border-radius: 26px;
+    background: #fff;
+    box-shadow: 8px 8px 0 var(--ink-black);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+  }
+
+  .battery-cap {
+    width: 54px;
+    height: 16px;
+    background: var(--ink-black);
+    border-radius: 8px 8px 0 0;
+    margin-bottom: -18px;
+  }
+
+  .battery-liquid {
+    width: 100%;
+    height: 0%;
+    background: linear-gradient(180deg, var(--lemon-yellow) 0%, var(--apple-red) 100%);
+    border-top: 4px solid var(--ink-black);
+    transition: height 0.15s linear;
+  }
+
+  .battery-percent {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 34px;
+    font-weight: 900;
+    color: var(--ink-black);
+    text-shadow: 2px 2px 0 #fff;
+  }
+
+  /* ================= 4. 结果页：18种专属波普海报 ================= */
+  .poster-card {
+    border: 4px solid var(--ink-black);
+    box-shadow: 7px 7px 0 var(--ink-black);
+    border-radius: 20px;
+    background: #fff;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .poster-banner {
+    padding: 18px 16px;
+    border-bottom: 3.5px solid var(--ink-black);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .poster-code {
+    display: inline-block;
+    background: var(--ink-black);
+    color: var(--lemon-yellow);
+    font-size: 12px;
+    font-weight: 900;
+    padding: 4px 10px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+  }
+
+  .poster-name {
+    font-size: 28px;
+    font-weight: 900;
+    margin: 0 0 6px;
+    color: var(--ink-black);
+    line-height: 1.15;
+  }
+
+  .poster-slogan {
+    font-size: 14px;
+    font-weight: 800;
+    background: #fff;
+    border: 2.5px solid var(--ink-black);
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 8px;
+    box-shadow: 3px 3px 0 var(--ink-black);
+  }
+
+  .poster-body {
+    padding: 16px;
+  }
+
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .pop-tag {
+    background: var(--lemon-yellow);
+    border: 2.5px solid var(--ink-black);
+    box-shadow: 2px 2px 0 var(--ink-black);
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 900;
+  }
+
+  .desc-box {
+    background: #FFFDF7;
+    border: 2.5px dashed var(--ink-black);
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 14px;
+    line-height: 1.65;
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+
+  .match-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .match-item {
+    border: 2.5px solid var(--ink-black);
+    border-radius: 12px;
+    padding: 10px;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .match-item span {
+    display: block;
+    font-size: 11px;
+    opacity: 0.75;
+    margin-bottom: 3px;
+  }
+
+  .result-actions {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 12px;
+  }
+
+  /* ================= 5. 分享页：漫画风人格卡弹窗 ================= */
+  .share-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(26, 26, 26, 0.85);
+    z-index: 1000;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+  .share-modal.active {
+    display: flex;
+  }
+
+  #shareCanvasImg {
+    width: 100%;
+    max-width: 340px;
+    border: 4px solid #fff;
+    border-radius: 16px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+  }
+
+  .share-tip {
+    color: var(--lemon-yellow);
+    font-weight: 900;
+    font-size: 14px;
+    margin: 12px 0;
+    letter-spacing: 1px;
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- ==================== 页面 1：波普漫画封面 ==================== -->
+  <section id="page-home" class="page halftone-yellow active">
+    <div class="speed-lines"></div>
+
+    <div class="cover-header">
+      <span class="issue-tag">APPLE PLANET · VOL.25</span>
+      <span class="comic-bubble" style="background:#FF70B8;color:#fff;font-size:12px;">POP ART EDITION</span>
+    </div>
+
+    <div class="hero-title-wrap">
+      <div class="hero-sub">⚡ 25道灵魂拷问 × 18种波普果格 ⚡</div>
+      <h1 class="hero-title">
+        苹果星球
+        <span>奇趣人格大作战</span>
+      </h1>
+    </div>
+
+    <!-- 双苹果漫画 IP 舞台 -->
+    <div class="ip-stage">
+      <div class="ip-card-frame halftone-bg">
+        <span class="comic-bubble bubble-wow">WOW!</span>
+        <span class="comic-bubble bubble-hey">BOOM!</span>
+
+        <!-- 红苹果漫画 IP SVG -->
+        <div class="ip-float-left">
+          <svg width="138" height="155" viewBox="0 0 140 160">
+            <ellipse cx="70" cy="148" rx="42" ry="8" fill="#1A1A1A"/>
+            <path d="M68 32 Q65 14 78 10" stroke="#1A1A1A" stroke-width="6" fill="none" stroke-linecap="round"/>
+            <path d="M72 26 C88 12, 108 18, 98 34 C88 38, 76 32, 72 26 Z" fill="#2EE59D" stroke="#1A1A1A" stroke-width="3.5"/>
+            <path d="M70 38 C42 26, 16 46, 20 84 C24 122, 48 140, 70 134 C92 140, 116 122, 120 84 C124 46, 98 26, 70 38 Z" fill="#FF2E4D" stroke="#1A1A1A" stroke-width="4.5"/>
+            <path d="M36 56 Q32 72 36 86" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" fill="none"/>
+            <circle cx="40" cy="46" r="3" fill="#FFFFFF"/>
+            <circle cx="53" cy="82" r="10" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="3"/>
+            <circle cx="55" cy="82" r="5" fill="#1A1A1A"/>
+            <circle cx="57" cy="80" r="2" fill="#FFFFFF"/>
+            <circle cx="87" cy="82" r="10" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="3"/>
+            <circle cx="85" cy="82" r="5" fill="#1A1A1A"/>
+            <circle cx="87" cy="80" r="2" fill="#FFFFFF"/>
+            <ellipse cx="42" cy="96" rx="7" ry="4" fill="#FFE600"/>
+            <ellipse cx="98" cy="96" rx="7" ry="4" fill="#FFE600"/>
+            <path d="M56 98 Q70 118 84 98 Z" fill="#FFE600" stroke="#1A1A1A" stroke-width="3.5" stroke-linejoin="round"/>
+          </svg>
+        </div>
+
+        <!-- 青苹果漫画 IP SVG -->
+        <div class="ip-float-right">
+          <svg width="134" height="150" viewBox="0 0 140 160">
+            <ellipse cx="70" cy="148" rx="40" ry="8" fill="#1A1A1A"/>
+            <path d="M72 34 Q78 14 64 10" stroke="#1A1A1A" stroke-width="6" fill="none" stroke-linecap="round"/>
+            <path d="M68 28 C50 12, 32 20, 42 35 C52 38, 64 33, 68 28 Z" fill="#FFE600" stroke="#1A1A1A" stroke-width="3.5"/>
+            <path d="M70 40 C44 28, 18 48, 22 86 C26 122, 48 138, 70 132 C92 138, 114 122, 118 86 C122 48, 96 28, 70 40 Z" fill="#2EE59D" stroke="#1A1A1A" stroke-width="4.5"/>
+            <path d="M98 54 Q104 70 100 84" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" fill="none"/>
+            <polygon points="36,72 66,72 62,92 40,92" fill="#1A1A1A" stroke="#1A1A1A" stroke-width="3"/>
+            <polygon points="74,72 104,72 100,92 78,92" fill="#1A1A1A" stroke="#1A1A1A" stroke-width="3"/>
+            <line x1="66" y1="76" x2="74" y2="76" stroke="#1A1A1A" stroke-width="4"/>
+            <line x1="43" y1="76" x2="52" y2="88" stroke="#00A8FF" stroke-width="3"/>
+            <line x1="81" y1="76" x2="90" y2="88" stroke="#00A8FF" stroke-width="3"/>
+            <path d="M56 104 Q72 112 86 98" stroke="#1A1A1A" stroke-width="4" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="cover-features">
+      <div class="feat-pill"><b>25题</b>多维深度潜意识</div>
+      <div class="feat-pill"><b>18型</b>高甜波普果格</div>
+      <div class="feat-pill"><b>100%</b>可保存漫画海报</div>
+    </div>
+
+    <button class="comic-btn start-btn" onclick="startQuiz()">
+      🚀 发射！测测我的苹果人格
+    </button>
+  </section>
+
+  <!-- ==================== 页面 2：25题彩色漫画答题页 ==================== -->
+  <section id="page-quiz" class="page halftone-blue">
+    <div class="quiz-top-bar">
+      <div class="q-counter" id="qCounter">01 / 25</div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <div class="question-panel">
+      <svg class="mini-ip-corner" viewBox="0 0 60 60">
+        <circle cx="30" cy="34" r="22" fill="#FF2E4D" stroke="#1A1A1A" stroke-width="3.5"/>
+        <path d="M30 12 Q34 4 40 6" stroke="#1A1A1A" stroke-width="3.5" fill="none"/>
+        <circle cx="23" cy="32" r="3" fill="#1A1A1A"/>
+        <circle cx="37" cy="32" r="3" fill="#1A1A1A"/>
+        <path d="M24 40 Q30 46 36 40" stroke="#1A1A1A" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg>
+
+      <span class="dim-badge" id="dimBadge">DIMENSION 01 · 能量光谱</span>
+      <h2 class="question-text" id="questionText">题目加载中...</h2>
+    </div>
+
+    <div class="options-list" id="optionsList"></div>
+
+    <div class="quiz-nav-footer">
+      <button class="comic-btn prev-btn" id="prevBtn" onclick="prevQuestion()">⬅ 上一题</button>
+      <span class="comic-bubble" style="font-size:12px;transform:rotate(3deg);">HEY! 凭直觉秒选</span>
+    </div>
+  </section>
+
+  <!-- ==================== 页面 3：苹果能量充能页 ==================== -->
+  <section id="page-calc" class="page halftone-pink">
+    <div class="speed-lines"></div>
+    <div class="charge-center" style="z-index:2;">
+      <span class="comic-bubble" style="font-size:18px;">ZAP! 苹果核高频共振中...</span>
+      <div class="battery-cap"></div>
+      <div class="battery-shell">
+        <div class="battery-liquid" id="batteryLiquid"></div>
+        <div class="battery-percent" id="batteryPercent">0%</div>
+      </div>
+      <div class="comic-box" style="padding:12px 18px;font-weight:900;font-size:15px;" id="calcStatusText">
+        正在解析 25 组波普果糖信号...
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 页面 4：18种专属波普人格海报 ==================== -->
+  <section id="page-result" class="page halftone-yellow">
+    <div class="poster-card">
+      <div class="poster-banner" id="posterBanner" style="background:#FF2E4D;">
+        <span class="poster-code" id="resCode">NO.01 / 18 TYPES</span>
+        <h2 class="poster-name" id="resName" style="color:#fff;-webkit-text-stroke:1.5px #1A1A1A;">爆炸糖心红富士</h2>
+        <div class="poster-slogan" id="resSlogan">“甜度超标，自带BGM的热血主角！”</div>
+      </div>
+
+      <div class="poster-body">
+        <div class="tag-row" id="resTags"></div>
+        <div class="desc-box" id="resDesc"></div>
+
+        <div class="match-grid">
+          <div class="match-item" style="background:#E1F5FE;">
+            <span>💖 灵魂拍档果</span>
+            <b id="resBestMatch">气泡青蛇果</b>
+          </div>
+          <div class="match-item" style="background:#FCE4EC;">
+            <span>⚡ 欢喜冤家果</span>
+            <b id="resRivalMatch">冷萃冰糖心</b>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-actions">
+      <button class="comic-btn" style="background:#fff;padding:15px 10px;font-size:14px;" onclick="restartQuiz()">
+        🔄 重测一次
+      </button>
+      <button class="comic-btn" style="background:var(--comic-blue);color:#fff;padding:15px 12px;font-size:16px;" onclick="openShareCard()">
+        📸 生成可保存漫画卡
+      </button>
+    </div>
+  </section>
+</div>
+
+<!-- ==================== 页面 5：可保存的漫画风人格卡弹窗 ==================== -->
+<div class="share-modal" id="shareModal">
+  <img id="shareCanvasImg" alt="波普苹果人格卡" />
+  <div class="share-tip">✨ 长按上方漫画海报保存到相册，晒出你的果格！</div>
+  <div style="display:flex;gap:12px;">
+    <button class="comic-btn" style="background:var(--lemon-yellow);padding:12px 20px;font-size:15px;" onclick="downloadPoster()">
+      ⬇ 一键下载海报
+    </button>
+    <button class="comic-btn" style="background:#fff;padding:12px 20px;font-size:15px;" onclick="closeShareCard()">
+      ✖ 关闭
+    </button>
+  </div>
+</div>
+
+<canvas id="posterCanvas" width="750" height="1050" style="display:none;"></canvas>
+
+<script>
+const QUESTIONS = [
+  { dim: "01 · 社交能量", q: "周五晚上突然空出3小时，你的第一反应是？", opts: [
+    { t: "立刻在群里摇人：走！去吃火锅或看夜场电影！", s: { E: 2, S: 1 } },
+    { t: "戴上降噪耳机窝进沙发，享受无人打扰的独处时刻", s: { I: 2, F: 1 } },
+    { t: "随机跳上一班没坐过的公交，去未知街区探险", s: { E: 1, N: 2 } },
+    { t: "把堆积的待办清单清零，顺便给房间做个深度收纳", s: { I: 1, T: 2 } }
+  ]},
+  { dim: "02 · 脑洞光谱", q: "如果一颗苹果突然开口对你说话，你觉得它会说什么？", opts: [
+    { t: "“快咬我一口！你会获得瞬移超能力！”", s: { N: 2, E: 1 } },
+    { t: "“别看我外表红彤彤，其实我今天心情有点酸。”", s: { N: 1, F: 2 } },
+    { t: "“冷静点，你只是昨晚熬夜出现幻觉了。”", s: { S: 2, T: 1 } },
+    { t: "“能不能先把我洗干净？我表面还有果蜡呢！”", s: { S: 2, F: 1 } }
+  ]},
+  { dim: "03 · 决策直觉", q: "走进一家全新的甜品店，面对满满一柜蛋糕你会？", opts: [
+    { t: "一眼锁定颜值最炸裂、名字最奇特的限定款", s: { N: 2, F: 1 } },
+    { t: "果断选择口碑最稳的经典招牌，绝不踩雷", s: { S: 2, T: 1 } },
+    { t: "热情询问店员今天哪款刚出炉、甜度最合适", s: { E: 2, S: 1 } },
+    { t: "纠结两分钟后，干脆买两块带回家慢慢品尝", s: { I: 1, F: 2 } }
+  ]},
+  { dim: "04 · 情绪反应", q: "好朋友深夜发来长语音吐槽遇到奇葩事，你会？", opts: [
+    { t: "秒回一连串感叹号，陪TA一起同仇敌忾疯狂输出", s: { E: 2, F: 1 } },
+    { t: "先温柔安抚情绪，再帮TA逐条拆解破局办法", s: { T: 2, F: 1 } },
+    { t: "甩出三个搞笑表情包，用幽默把烦恼瞬间化解", s: { E: 1, N: 2 } },
+    { t: "认真听完每一秒，发去一段走心又温暖的长文字", s: { I: 2, F: 1 } }
+  ]},
+  { dim: "05 · 审美偏好", q: "如果要为自己定制一件波普风单品，你最想要？", opts: [
+    { t: "撞色红黄闪电涂鸦帆布包，走在街上回头率100%", s: { E: 2, N: 1 } },
+    { t: "复古粗描边漫画徽章，低调别在衣领的小彩蛋", s: { I: 2, N: 1 } },
+    { t: "质感超棒的纯色重磅卫衣，版型利落百搭耐看", s: { S: 2, T: 1 } },
+    { t: "印着软萌苹果IP的毛绒挂件，捏起来超解压", s: { F: 2, S: 1 } }
+  ]},
+  { dim: "06 · 冒险指数", q: "旅行前夜发现攻略还没做完，你的心态是？", opts: [
+    { t: "太棒了！没有计划才是最好的计划，随性出发！", s: { N: 2, E: 1 } },
+    { t: "火速列好交通、美食与备选方案，不搞定睡不着", s: { T: 2, S: 1 } },
+    { t: "只定好第一晚住宿和必吃餐厅，其余全看心情", s: { F: 1, N: 1 } },
+    { t: "把任务分给同行伙伴，大家各自认领一块最省心", s: { E: 2, T: 1 } }
+  ]},
+  { dim: "07 · 沟通风格", q: "在多人聚会中，你通常扮演什么角色？", opts: [
+    { t: "气氛永动机，有我在的地方绝不会冷场", s: { E: 2, F: 1 } },
+    { t: "金句吐槽役，平时话不多但一开口全场爆笑", s: { I: 1, T: 2 } },
+    { t: "贴心观察员，默默照顾到每个角落里被忽略的人", s: { I: 2, F: 1 } },
+    { t: "脑洞发起人，总能带大家玩出意想不到的新花样", s: { E: 1, N: 2 } }
+  ]},
+  { dim: "08 · 压力释放", q: "当工作或学习压力爆表时，你最有效的回血方式？", opts: [
+    { t: "大吃一顿高热量美食，或者痛快流一场汗", s: { S: 2, E: 1 } },
+    { t: "关掉所有通知，蒙头大睡或沉浸式看一部老电影", s: { I: 2, S: 1 } },
+    { t: "疯狂画画、写字、拼乐高，把情绪变成创作", s: { N: 2, I: 1 } },
+    { t: "找信任的人彻夜长谈，把心里的话全倒出来", s: { E: 1, F: 2 } }
+  ]},
+  { dim: "09 · 规则态度", q: "看到游戏说明书上写着“禁止尝试此操作”，你会？", opts: [
+    { t: "偏要按一下看看会发生什么彩蛋！", s: { N: 2, E: 1 } },
+    { t: "严格遵守规则，避免触发Bug影响通关效率", s: { T: 2, S: 1 } },
+    { t: "先上网搜一下别人按完之后的真实反馈再说", s: { S: 1, T: 1 } },
+    { t: "拉上朋友一起围观，倒数三二一共同按下", s: { E: 2, F: 1 } }
+  ]},
+  { dim: "10 · 消费观", q: "看到一个“毫无用处但超级可爱”的小摆件，你会？", opts: [
+    { t: "千金难买我开心！立刻拿下供在桌面上！", s: { F: 2, N: 1 } },
+    { t: "拍照发朋友圈欣赏一下就够了，钱包必须守住", s: { T: 2, S: 1 } },
+    { t: "仔细研究它的做工材质，确认物有所值才买", s: { S: 2, T: 1 } },
+    { t: "顺手买两个，一个自留，一个送给最懂我的朋友", s: { E: 1, F: 2 } }
+  ]},
+  { dim: "11 · 时间观念", q: "和朋友约好下午两点见面，通常你会在几点出现？", opts: [
+    { t: "13:50 已经点好饮料坐在店里等对方了", s: { T: 2, S: 1 } },
+    { t: "14:00 整准时压线闪现，一分不差", s: { S: 2, E: 1 } },
+    { t: "14:08 带着歉意和两杯奶茶小跑赶到", s: { F: 2, E: 1 } },
+    { t: "路上被橱窗或流浪猫吸引，提前发消息说晚到一刻钟", s: { N: 2, I: 1 } }
+  ]},
+  { dim: "12 · 灵感来源", q: "你最容易在什么瞬间冒出绝妙的灵感？", opts: [
+    { t: "洗澡洗头或者半夜躺在床上快睡着的时候", s: { I: 2, N: 1 } },
+    { t: "和朋友天马行空聊天互相接梗碰撞的时候", s: { E: 2, N: 1 } },
+    { t: "逛市集、看展览、观察街头行人穿搭的时候", s: { S: 2, F: 1 } },
+    { t: "把所有数据、线索整理成表格复盘的时候", s: { T: 2, S: 1 } }
+  ]},
+  { dim: "13 · 团队分工", q: "小组合作完成一个创意项目，你最想认领哪部分？", opts: [
+    { t: "最初的脑暴提案，把天马行空的概念定下来", s: { N: 2, E: 1 } },
+    { t: "统筹进度与细节落地，确保按时高质量交付", s: { T: 2, S: 1 } },
+    { t: "视觉美化与氛围包装，让成品一眼惊艳所有人", s: { F: 2, N: 1 } },
+    { t: "上台演讲展示，用感染力征服全场观众", s: { E: 2, F: 1 } }
+  ]},
+  { dim: "14 · 味觉偏好", q: "挑一颗苹果吃，你最偏爱哪种口感？", opts: [
+    { t: "咔嚓一声脆响、汁水四溅的爽脆大红苹果", s: { E: 1, S: 2 } },
+    { t: "酸甜带劲、咬一口让人瞬间清醒的青苹果", s: { N: 1, T: 2 } },
+    { t: "绵密沙软、带着淡淡蜂蜜香气的温柔糖心果", s: { I: 1, F: 2 } },
+    { t: "切成小块浇上酸奶坚果，做成精致苹果碗", s: { N: 2, F: 1 } }
+  ]},
+  { dim: "15 · 信息处理", q: "面对一本厚厚的新书或新游戏，你的打开方式是？", opts: [
+    { t: "跳过序言和新手村，直接冲进主线剧情实战", s: { E: 2, N: 1 } },
+    { t: "从目录和基础设定看起，稳扎稳打逐步解锁", s: { S: 2, T: 1 } },
+    { t: "先翻到最后偷看一眼结局或隐藏彩蛋图鉴", s: { N: 2, I: 1 } },
+    { t: "边看边做笔记画重点，沉浸在自己的小世界", s: { I: 2, T: 1 } }
+  ]},
+  { dim: "16 · 突发状况", q: "出门突然下起倾盆大雨，而你刚好没带伞，你会？", opts: [
+    { t: "直接冲进最近的咖啡店点杯热饮，顺便听雨发呆", s: { I: 1, F: 2 } },
+    { t: "在便利店买把最亮眼的透明伞，雨中漫步拍大片", s: { N: 2, E: 1 } },
+    { t: "立刻打开手机叫车或查最近地铁口，高效撤离", s: { T: 2, S: 1 } },
+    { t: "在屋檐下和同样躲雨的路人聊起天来", s: { E: 2, F: 1 } }
+  ]},
+  { dim: "17 · 夸奖反应", q: "当别人当众热烈夸奖你“今天太厉害了”，你会？", opts: [
+    { t: "大方接住赞美：“哈哈谢谢！我也觉得我超棒！”", s: { E: 2, T: 1 } },
+    { t: "嘴上谦虚摆手，心里其实已经放起十万响烟花", s: { I: 2, F: 1 } },
+    { t: "顺势把功劳也分给身边的伙伴，大家一起开心", s: { E: 1, F: 2 } },
+    { t: "认真复盘刚才哪一步做得好，下次继续保持", s: { T: 2, S: 1 } }
+  ]},
+  { dim: "18 · 梦境画风", q: "你做过的梦通常更接近哪种电影风格？", opts: [
+    { t: "色彩斑斓、会飞会变身的奇幻动画大片", s: { N: 2, F: 1 } },
+    { t: "节奏紧凑、像在解谜闯关的科幻悬疑片", s: { N: 1, T: 2 } },
+    { t: "和现实生活很像、充满烟火气的日常情景剧", s: { S: 2, I: 1 } },
+    { t: "基本一觉睡到大天亮，很少记得梦境细节", s: { S: 2, T: 1 } }
+  ]},
+  { dim: "19 · 礼物哲学", q: "给重要的人挑生日礼物，你最看重什么？", opts: [
+    { t: "对方三个月前随口提过的心愿，制造极致惊喜", s: { F: 2, I: 1 } },
+    { t: "每天都能用得上的高品质好物，实用又体面", s: { S: 2, T: 1 } },
+    { t: "亲手DIY或定制的专属纪念品，世上独一无二", s: { N: 2, F: 1 } },
+    { t: "直接包个大红包或带TA去买单，简单粗暴最快乐", s: { E: 2, T: 1 } }
+  ]},
+  { dim: "20 · 艺术展体验", q: "逛波普艺术展时，什么作品最能让你驻足？", opts: [
+    { t: "超大号荧光色罐头雕塑，视觉冲击力拉满", s: { E: 1, S: 2 } },
+    { t: "画满隐喻符号的漫画分镜，忍不住猜测背后故事", s: { N: 2, I: 1 } },
+    { t: "可以亲自按按钮触发灯光音效的互动装置", s: { E: 2, N: 1 } },
+    { t: "构图极其精准、色彩比例堪称教科书的版画", s: { T: 2, S: 1 } }
+  ]},
+  { dim: "21 · 社交电池", q: "连续参加两天热闹活动后，你的状态是？", opts: [
+    { t: "越玩越嗨！甚至还想再约一场深夜局", s: { E: 2, S: 1 } },
+    { t: "电量彻底归零，必须关机躺平三天才能恢复", s: { I: 2, S: 1 } },
+    { t: "脑子里装满新故事，迫不及待想写下来或画出来", s: { N: 2, I: 1 } },
+    { t: "开始冷静整理拍的照片和认识的新朋友名片", s: { T: 2, E: 1 } }
+  ]},
+  { dim: "22 · 选择困难", q: "在人生岔路口做重大决定时，你最终听谁的？", opts: [
+    { t: "内心深处那一瞬间的直觉与心跳加速感", s: { N: 2, F: 1 } },
+    { t: "一张利弊打分表，用客观逻辑算出最优解", s: { T: 2, S: 1 } },
+    { t: "最在乎的家人和挚友的温暖建议", s: { F: 2, S: 1 } },
+    { t: "敢闯敢试的自己——选哪条路我都能走通！", s: { E: 2, T: 1 } }
+  ]},
+  { dim: "23 · 桌面生态", q: "此刻想象一下你最舒服的书桌/工位状态：", opts: [
+    { t: "摆满手办、贴纸、彩色便利贴的灵感游乐场", s: { N: 1, F: 2 } },
+    { t: "极简干净，只留电脑、水杯和一支顺手的笔", s: { T: 2, I: 1 } },
+    { t: "井井有条，所有文具按颜色和高度整齐排列", s: { S: 2, T: 1 } },
+    { t: "随时备着零食和茶包，欢迎同事朋友过来聊天", s: { E: 2, F: 1 } }
+  ]},
+  { dim: "24 · 音乐频道", q: "戴上耳机走路时，你最喜欢配哪种 BGM？", opts: [
+    { t: "鼓点炸裂、让人忍不住踩着节奏摇摆的流行/电音", s: { E: 2, S: 1 } },
+    { t: "旋律温柔、歌词像诗一样的独立民谣或抒情曲", s: { I: 2, F: 1 } },
+    { t: "充满画面感的动漫原声带或复古 CityPop", s: { N: 2, F: 1 } },
+    { t: "纯音乐白噪音或古典乐，帮大脑保持高速运转", s: { T: 2, I: 1 } }
+  ]},
+  { dim: "25 · 终极彩蛋", q: "如果苹果星球授予你一项专属超能力，你选？", opts: [
+    { t: "【太阳光波】所到之处阴霾全散，大家瞬间开心", s: { E: 2, F: 1 } },
+    { t: "【次元任意门】一秒穿越到任何脑洞里的奇幻世界", s: { N: 2, I: 1 } },
+    { t: "【时间暂停器】从容掌控每一秒，优雅搞定所有事", s: { T: 2, S: 1 } },
+    { t: "【情绪翻译糖】听懂万物心声，治愈所有小敏感", s: { F: 2, N: 1 } }
+  ]}
+];
+
+const APPLE_TYPES = [
+  {
+    code: "NO.01 · SUPER POP",
+    name: "爆炸糖心红富士",
+    slogan: "“甜度超标，自带BGM的热血主角！”",
+    color: "#FF2E4D",
+    tags: ["#元气永动机", "#直球浪漫家", "#气氛制造机"],
+    desc: "你是苹果星球最耀眼的超级明星！拥有高饱和度的行动力与感染力，遇到喜欢的人和事会毫不犹豫冲上去。你的热情像刚咬开的糖心红富士，脆甜爽朗，总能把周围人的坏情绪一扫而空。",
+    best: "气泡青蛇果",
+    rival: "冷萃冰糖心"
+  },
+  {
+    code: "NO.02 · CYBER FIZZ",
+    name: "赛博气泡青蛇果",
+    slogan: "“脑洞突破天际，酸甜带电的灵感怪咖！”",
+    color: "#00A8FF",
+    tags: ["#野生脑洞王", "#反套路大师", "#好奇心爆棚"],
+    desc: "你的大脑里装着一座24小时营业的波普游乐场！别人按部就班走直线，你偏要踩着滑板飞跃彩虹。你对新鲜事物有着近乎本能的敏锐，总能用奇思妙想给平淡日常加上一层炫酷滤镜。",
+    best: "爆炸糖心红富士",
+    rival: "琥珀焦糖苹果派"
+  },
+  {
+    code: "NO.03 · LEMON SPARK",
+    name: "霓虹闪电黄元帅",
+    slogan: "“思路比光速还快，酷飒果敢的破局者！”",
+    color: "#FFE600",
+    tags: ["#人间清醒", "#效率天花板", "#金句制造机"],
+    desc: "明快、利落、绝不拖泥带水是你的核心底色。面对复杂局面，你能瞬间抓住关键重点并漂亮落地。看似理智冷静的外表下，其实藏着一颗极讲义气的赤诚之心。",
+    best: "薄荷苏打青苹果",
+    rival: "棉花糖蜜桃苹果"
+  },
+  {
+    code: "NO.04 · CANDY DREAM",
+    name: "棉花糖蜜桃苹果",
+    slogan: "“把世界调成糖果粉，温柔治愈一切！”",
+    color: "#FF70B8",
+    tags: ["#高敏共情力", "#浪漫收藏家", "#细节控天花板"],
+    desc: "你拥有全星球最柔软细腻的感知雷达，能捕捉到晚风的颜色和朋友微小的情绪起伏。你擅长把普通日子过成童话绘本，和你待在一起就像窝进晒过太阳的棉花糖云朵里。",
+    best: "星空蓝莓苹果塔",
+    rival: "霓虹闪电黄元帅"
+  },
+  {
+    code: "NO.05 · MINT COOL",
+    name: "薄荷苏打青苹果",
+    slogan: "“清爽不粘腻，自带冷幽默的独立玩家！”",
+    color: "#2EE59D",
+    tags: ["#精神自由体", "#冷面笑匠", "#边界感满分"],
+    desc: "你不喜欢喧嚣的无效社交，更享受在自己的节奏里打磨热爱。看似佛系淡定，实则心里门儿清，关键时刻总能甩出一句直击灵魂的神吐槽，令人拍案叫绝。",
+    best: "霓虹闪电黄元帅",
+    rival: "爆米花焦糖红果"
+  },
+  {
+    code: "NO.06 · RETRO FILM",
+    name: "复古胶片花牛果",
+    slogan: "“自带怀旧颗粒感，故事感拉满的文艺灵魂！”",
+    color: "#FF5722",
+    tags: ["#审美偏执狂", "#慢热深情派", "#灵感捕手"],
+    desc: "你像一张 Kodak Portra 400 胶片，色调温暖又有故事感。你对美、音乐与文字有着天生的直觉，不喜欢随波逐流，宁愿花时间打磨真正触动内心的作品。",
+    best: "奶油肉桂烤苹果",
+    rival: "涡轮增压小脆果"
+  },
+  {
+    code: "NO.07 · STARLIGHT",
+    name: "星空蓝莓苹果塔",
+    slogan: "“安静发光的理想主义哲学家！”",
+    color: "#7C4DFF",
+    tags: ["#深夜思考者", "#精神世界富翁", "#温柔坚定"],
+    desc: "你的内心住着一整片浩瀚星河。白天你温和有礼、从容应对世界，夜晚则会在精神宇宙里自由翱翔。一旦认定某个目标或某个人，你拥有超乎想象的执着与守护力。",
+    best: "棉花糖蜜桃苹果",
+    rival: "派对彩带红苹果"
+  },
+  {
+    code: "NO.08 · PARTY CONFETTI",
+    name: "派对彩带红苹果",
+    slogan: "“哪里有我，哪里就是嘉年华现场！”",
+    color: "#FF2E4D",
+    tags: ["#社交天花板", "#快乐传染源", "#行动力MAX"],
+    desc: "你是天生的连接者与派对灵魂！你总能迅速打破陌生人之间的冰层，把不同圈子的朋友聚在一起玩出花样。对你而言，人生就是一场值得尽兴体验的盛大游行。",
+    best: "跳跳糖青柠苹果",
+    rival: "星空蓝莓苹果塔"
+  },
+  {
+    code: "NO.09 · POPPING CANDY",
+    name: "跳跳糖青柠苹果",
+    slogan: "“古灵精怪，永远猜不到下一秒有多好玩！”",
+    color: "#00E676",
+    tags: ["#鬼马小机灵", "#梗王之王", "#拒绝无聊"],
+    desc: "你的灵魂里撒了一把跳跳糖，随时随地都在噼里啪啦冒出新点子。你讨厌一成不变的套路，最擅长在严肃场合里巧妙制造一点无伤大雅的可爱惊喜。",
+    best: "派对彩带红苹果",
+    rival: "琥珀焦糖苹果派"
+  },
+  {
+    code: "NO.10 · AMBER PIE",
+    name: "琥珀焦糖苹果派",
+    slogan: "“外酥里糯，靠谱满分的暖心定海神针！”",
+    color: "#FF9100",
+    tags: ["#全能管家", "#安全感制造机", "#务实浪漫"],
+    desc: "有你在的团队永远不会掉链子！你既懂得照顾大家的情绪，又能把琐碎事务安排得井井有条。你的爱不挂在嘴边，全藏在提前备好的雨伞和热腾腾的美食里。",
+    best: "复古胶片花牛果",
+    rival: "赛博气泡青蛇果"
+  },
+  {
+    code: "NO.11 · ICE DRIP",
+    name: "冷萃冰糖心苹果",
+    slogan: "“外表高冷酷盖，切开全是高纯度甜心！”",
+    color: "#00B0FF",
+    tags: ["#外冷内热", "#精准洞察", "#反差萌冠军"],
+    desc: "初见时你像刚从冰柜里拿出来的苹果，冷静克制、自带气场；但只要真正走进你的世界，就会发现你把最珍贵的温柔与偏爱全都锁在了核心里。",
+    best: "阳光蜂蜜金冠果",
+    rival: "爆炸糖心红富士"
+  },
+  {
+    code: "NO.12 · SUNNY HONEY",
+    name: "阳光蜂蜜金冠果",
+    slogan: "“像午后三点的暖阳，明媚又让人安心！”",
+    color: "#FFD600",
+    tags: ["#治愈系小太阳", "#高情商沟通者", "#生活美学家"],
+    desc: "你拥有一种化繁为简的魔力，再棘手的人际或生活难题，经过你的温和调和都能迎刃而解。你热爱生活里的每一个小确幸，是朋友圈公认的宝藏好友。",
+    best: "冷萃冰糖心苹果",
+    rival: "黑森林可可苹果"
+  },
+  {
+    code: "NO.13 · TURBO CRISP",
+    name: "涡轮增压小脆果",
+    slogan: "“说干就干，永远冲在第一线的行动派！”",
+    color: "#FF3D00",
+    tags: ["#执行力战神", "#胜负欲爆棚", "#爽快直率"],
+    desc: "别人还在纠结可行性报告时，你已经把第一版成品做出来了！你信奉“完成大于完美”，在实战中飞速迭代，这种锋芒毕露的生命力让你无往不利。",
+    best: "海盐芝士青苹果",
+    rival: "复古胶片花牛果"
+  },
+  {
+    code: "NO.14 · SEA SALT",
+    name: "海盐芝士青苹果",
+    slogan: "“咸甜交织，清醒又温柔的平衡大师！”",
+    color: "#1DE9B6",
+    tags: ["#理性与感性并存", "#情绪稳定器", "#高级质感"],
+    desc: "你既有理性的逻辑骨架，又有感性的艺术血肉。你不会轻易被外界噪音带偏节奏，总能在关键时刻给出既客观又有人情味的黄金建议。",
+    best: "涡轮增压小脆果",
+    rival: "爆米花焦糖红果"
+  },
+  {
+    code: "NO.15 · CINNAMON",
+    name: "奶油肉桂烤苹果",
+    slogan: "“越品越香，自带松弛感的生活哲学家！”",
+    color: "#FF8A65",
+    tags: ["#松弛感天花板", "#慢生活倡导者", "#温暖陪伴者"],
+    desc: "你不会被内卷和焦虑轻易裹挟，深知生活是用来体验而非赶路的。你喜欢在安静的角落里阅读、做饭、发呆，散发出一种让人瞬间放松的独特香气。",
+    best: "复古胶片花牛果",
+    rival: "涡轮增压小脆果"
+  },
+  {
+    code: "NO.16 · POPCORN RED",
+    name: "爆米花焦糖红果",
+    slogan: "“热量爆棚，把每天都过成首映礼！”",
+    color: "#F50057",
+    tags: ["#热情洋溢", "#戏剧张力", "#快乐至上"],
+    desc: "你天生自带舞台聚光灯，表达欲旺盛且极具感染力。无论是分享一件趣事还是安利一部电影，经过你的生动演绎，立刻变得让人欲罢不能。",
+    best: "微醺莓果气泡饮",
+    rival: "薄荷苏打青苹果"
+  },
+  {
+    code: "NO.17 · DARK COCOA",
+    name: "黑森林可可苹果",
+    slogan: "“神秘深邃，自带高级滤镜的直觉猎手！”",
+    color: "#651FFF",
+    tags: ["#洞察人心", "#神秘气质", "#极简酷感"],
+    desc: "你习惯站在人群稍后一步的位置安静观察，却能一眼看穿事情的本质。你不屑于表面客套，只和灵魂同频的人建立深厚羁绊。",
+    best: "微醺莓果气泡饮",
+    rival: "阳光蜂蜜金冠果"
+  },
+  {
+    code: "NO.18 · BERRY FIZZ",
+    name: "微醺莓果气泡饮",
+    slogan: "“一半清醒一半梦幻，永远迷人的自由灵魂！”",
+    color: "#FF4081",
+    tags: ["#浪漫主义", "#灵感永动机", "#氛围感之神"],
+    desc: "你像一杯加了冰块的莓果气泡苹果饮，既有少女般的纯真幻想，又有成年人的通透洒脱。你永远忠于自己的感受，活成了许多人羡慕的模样。",
+    best: "黑森林可可苹果",
+    rival: "琥珀焦糖苹果派"
+  }
+];
+
+let currentIdx = 0;
+let answers = new Array(QUESTIONS.length).fill(null);
+let currentResult = APPLE_TYPES[0];
+
+const BOOM_WORDS = ["BOOM!", "WOW!", "ZAP!", "POP!", "HEY!", "BANG!"];
+
+function switchPage(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(pageId).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function startQuiz() {
+  currentIdx = 0;
+  answers.fill(null);
+  switchPage('page-quiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const item = QUESTIONS[currentIdx];
+  const numStr = String(currentIdx + 1).padStart(2, '0');
+  document.getElementById('qCounter').textContent = `${numStr} / ${QUESTIONS.length}`;
+  document.getElementById('progressFill').style.width = `${((currentIdx + 1) / QUESTIONS.length) * 100}%`;
+  document.getElementById('dimBadge').textContent = `DIMENSION ${item.dim}`;
+  document.getElementById('questionText').textContent = item.q;
+
+  const list = document.getElementById('optionsList');
+  list.innerHTML = '';
+  const letters = ['A', 'B', 'C', 'D'];
+
+  item.opts.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-card';
+    if (answers[currentIdx] === idx) {
+      btn.style.outline = '4px solid #FF2E4D';
+    }
+    btn.innerHTML = `<span class="opt-letter">${letters[idx]}</span><span>${opt.t}</span>`;
+    btn.onclick = (e) => selectOption(idx, btn, e);
+    list.appendChild(btn);
+  });
+
+  document.getElementById('prevBtn').style.visibility = currentIdx === 0 ? 'hidden' : 'visible';
+}
+
+function spawnBoomFx(x, y) {
+  const fx = document.createElement('div');
+  fx.className = 'boom-fx';
+  fx.textContent = BOOM_WORDS[Math.floor(Math.random() * BOOM_WORDS.length)];
+  fx.style.left = `${x}px`;
+  fx.style.top = `${y}px`;
+  document.body.appendChild(fx);
+  setTimeout(() => fx.remove(), 460);
+}
+
+function selectOption(optIdx, btnEl, event) {
+  answers[currentIdx] = optIdx;
+  btnEl.classList.add('pop-click');
+
+  const rect = btnEl.getBoundingClientRect();
+  const cx = event.clientX || (rect.left + rect.width / 2);
+  const cy = event.clientY || (rect.top + rect.height / 2);
+  spawnBoomFx(cx, cy);
+
+  setTimeout(() => {
+    if (currentIdx < QUESTIONS.length - 1) {
+      currentIdx++;
+      renderQuestion();
+    } else {
+      startCalculating();
+    }
+  }, 240);
+}
+
+function prevQuestion() {
+  if (currentIdx > 0) {
+    currentIdx--;
+    renderQuestion();
+  }
+}
+
+function startCalculating() {
+  switchPage('page-calc');
+  let pct = 0;
+  const liquid = document.getElementById('batteryLiquid');
+  const label = document.getElementById('batteryPercent');
+  const status = document.getElementById('calcStatusText');
+
+  const steps = [
+    "正在扫描 25 题潜意识波纹...",
+    "提取红苹果与青苹果双核基因...",
+    "匹配 18 型波普艺术色卡...",
+    "BOOM! 专属人格海报即将出炉！"
+  ];
+
+  const timer = setInterval(() => {
+    pct += 4;
+    if (pct > 100) pct = 100;
+    liquid.style.height = `${pct}%`;
+    label.textContent = `${pct}%`;
+
+    if (pct < 30) status.textContent = steps[0];
+    else if (pct < 65) status.textContent = steps[1];
+    else if (pct < 92) status.textContent = steps[2];
+    else status.textContent = steps[3];
+
+    if (pct === 100) {
+      clearInterval(timer);
+      setTimeout(() => {
+        computeResult();
+        switchPage('page-result');
+      }, 350);
+    }
+  }, 55);
+}
+
+function computeResult() {
+  const score = { E: 0, I: 0, N: 0, S: 0, F: 0, T: 0 };
+  answers.forEach((optIdx, qIdx) => {
+    if (optIdx === null) return;
+    const s = QUESTIONS[qIdx].opts[optIdx].s;
+    for (const k in s) {
+      score[k] += s[k];
+    }
+  });
+
+  const eiDiff = score.E - score.I;
+  const nsDiff = score.N - score.S;
+  const ftDiff = score.F - score.T;
+  const rawHash = Math.abs(eiDiff * 7 + nsDiff * 13 + ftDiff * 19 + score.E * 3 + score.N * 5);
+  const typeIndex = rawHash % APPLE_TYPES.length;
+
+  currentResult = APPLE_TYPES[typeIndex];
+  renderResultPage(currentResult);
+}
+
+function renderResultPage(res) {
+  const banner = document.getElementById('posterBanner');
+  banner.style.background = res.color;
+
+  document.getElementById('resCode').textContent = `${res.code} / 18 TYPES`;
+  const nameEl = document.getElementById('resName');
+  nameEl.textContent = res.name;
+  nameEl.style.color = (res.color === '#FFE600' || res.color === '#FFD600' || res.color === '#2EE59D') ? '#1A1A1A' : '#FFFFFF';
+  nameEl.style.webkitTextStroke = (res.color === '#FFE600' || res.color === '#FFD600' || res.color === '#2EE59D') ? '0px' : '1.5px #1A1A1A';
+
+  document.getElementById('resSlogan').textContent = res.slogan;
+  document.getElementById('resDesc').textContent = res.desc;
+  document.getElementById('resBestMatch').textContent = res.best;
+  document.getElementById('resRivalMatch').textContent = res.rival;
+
+  const tagsWrap = document.getElementById('resTags');
+  tagsWrap.innerHTML = res.tags.map(t => `<span class="pop-tag">${t}</span>`).join('');
+}
+
+function restartQuiz() {
+  startQuiz();
+}
+
+function openShareCard() {
+  const canvas = document.getElementById('posterCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width;
+  const H = canvas.height;
+  const res = currentResult;
+
+  ctx.fillStyle = '#FFE600';
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.fillStyle = 'rgba(255, 46, 77, 0.25)';
+  for (let x = 16; x < W; x += 24) {
+    for (let y = 16; y < H; y += 24) {
+      ctx.beginPath();
+      ctx.arc(x, y, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  ctx.lineWidth = 10;
+  ctx.strokeStyle = '#1A1A1A';
+  ctx.strokeRect(24, 24, W - 48, H - 48);
+
+  ctx.fillStyle = '#1A1A1A';
+  ctx.fillRect(50, 52, 310, 44);
+  ctx.fillStyle = '#FFE600';
+  ctx.font = '900 22px sans-serif';
+  ctx.fillText('APPLE PLANET · POP CARD', 68, 82);
+
+  ctx.fillStyle = '#1A1A1A';
+  ctx.fillRect(62, 132, W - 110, 760);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(50, 120, W - 110, 760);
+  ctx.lineWidth = 6;
+  ctx.strokeRect(50, 120, W - 110, 760);
+
+  ctx.fillStyle = res.color;
+  ctx.fillRect(53, 123, W - 116, 250);
+  ctx.beginPath();
+  ctx.moveTo(50, 373);
+  ctx.lineTo(W - 60, 373);
+  ctx.stroke();
+
+  ctx.fillStyle = '#FFE600';
+  ctx.beginPath();
+  ctx.arc(W - 145, 245, 58, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#1A1A1A';
+  ctx.font = 'italic 900 24px sans-serif';
+  ctx.fillText('POP!', W - 176, 253);
+
+  ctx.fillStyle = '#1A1A1A';
+  ctx.fillRect(80, 152, 260, 36);
+  ctx.fillStyle = '#FFE600';
+  ctx.font = '900 18px sans-serif';
+  ctx.fillText(res.code, 95, 177);
+
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '900 52px sans-serif';
+  ctx.lineWidth = 6;
+  ctx.strokeText(res.name, 80, 255);
+  ctx.fillText(res.name, 80, 255);
+
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(80, 290, 500, 52);
+  ctx.lineWidth = 4;
+  ctx.strokeRect(80, 290, 500, 52);
+  ctx.fillStyle = '#1A1A1A';
+  ctx.font = '900 22px sans-serif';
+  ctx.fillText(res.slogan, 96, 324);
+
+  let tagX = 80;
+  res.tags.forEach(tag => {
+    const tw = ctx.measureText(tag).width + 32;
+    ctx.fillStyle = '#FFE600';
+    ctx.fillRect(tagX, 405, tw, 44);
+    ctx.strokeRect(tagX, 405, tw, 44);
+    ctx.fillStyle = '#1A1A1A';
+    ctx.font = '900 20px sans-serif';
+    ctx.fillText(tag, tagX + 16, 434);
+    tagX += tw + 16;
+  });
+
+  ctx.fillStyle = '#1A1A1A';
+  ctx.font = '700 24px sans-serif';
+  wrapText(ctx, res.desc, 80, 505, W - 170, 38);
+
+  ctx.fillStyle = '#E1F5FE';
+  ctx.fillRect(80, 745, 285, 100);
+  ctx.strokeRect(80, 745, 285, 100);
+  ctx.fillStyle = '#1A1A1A';
+  ctx.font = '700 18px sans-serif';
+  ctx.fillText('💖 灵魂拍档果', 100, 782);
+  ctx.font = '900 24px sans-serif';
+  ctx.fillText(res.best, 100, 822);
+
+  ctx.fillStyle = '#FCE4EC';
+  ctx.fillRect(385, 745, 285, 100);
+  ctx.strokeRect(385, 745, 285, 100);
+  ctx.fillStyle = '#1A1A1A';
+  ctx.font = '700 18px sans-serif';
+  ctx.fillText('⚡ 欢喜冤家果', 405, 782);
+  ctx.font = '900 24px sans-serif';
+  ctx.fillText(res.rival, 405, 822);
+
+  ctx.fillStyle = '#1A1A1A';
+  ctx.font = '900 24px sans-serif';
+  ctx.fillText('🍎 苹果星球奇趣人格大作战 · 25题官方认证', 80, 960);
+
+  const dataUrl = canvas.toDataURL('image/png');
+  document.getElementById('shareCanvasImg').src = dataUrl;
+  document.getElementById('shareModal').classList.add('active');
+}
+
+function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+  let line = '';
+  for (let n = 0; n < text.length; n++) {
+    const testLine = line + text[n];
+    const metrics = ctx.measureText(testLine);
+    if (metrics.width > maxWidth && n > 0) {
+      ctx.fillText(line, x, y);
+      line = text[n];
+      y += lineHeight;
+    } else {
+      line = testLine;
+    }
+  }
+  ctx.fillText(line, x, y);
+}
+
+function closeShareCard() {
+  document.getElementById('shareModal').classList.remove('active');
+}
+
+function downloadPoster() {
+  const link = document.createElement('a');
+  link.download = `苹果星球人格卡_${currentResult.name}.png`;
+  link.href = document.getElementById('shareCanvasImg').src;
+  link.click();
+}
+</script>
+</body>
+</html>
